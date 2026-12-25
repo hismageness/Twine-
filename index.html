@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Our Grimoire</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      /* Dark embossed leather cover background */
+      background-color: #170f0b;
+      background-image:
+        radial-gradient(circle at 50% 0%, #2e1d14 0%, #120b08 85%),
+        repeating-linear-gradient(45deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 2px, transparent 2px, transparent 4px);
+      color: #291a10;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      padding-bottom: 60px;
+      min-height: 100vh;
+    }
+    /* Leather book spine & gold-tooled header */
+    header {
+      background: linear-gradient(180deg, #26160e 0%, #170d08 100%);
+      color: #e6c37a;
+      padding: 16px 14px 14px;
+      text-align: center;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 19px;
+      letter-spacing: 2px;
+      position: sticky;
+      top: 0;
+      border-bottom: 3px double #b3873e;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+      z-index: 20;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+    }
+    header span {
+      display: block;
+      font-family: 'Pinyon Script', cursive;
+      font-size: 21px;
+      letter-spacing: 1px;
+      color: #cfa963;
+      margin-top: 2px;
+      text-transform: none;
+    }
+
+    /* Grimoire stacked parchment pages effect */
+    .letter-sheet {
+      background-color: #f4e8cf;
+      background-image:
+        linear-gradient(90deg, rgba(138, 96, 48, 0.16) 0%, transparent 18%, transparent 88%, rgba(138, 96, 48, 0.12) 100%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 29px,
+          rgba(143, 107, 63, 0.28) 30px
+        );
+      margin: 18px 14px 24px;
+      padding: 20px 18px 22px 26px;
+      border: 1px solid #a88246;
+      border-left: 4px solid #785327;
+      border-radius: 2px 8px 8px 2px;
+      /* Stacked book page edges on the right and bottom */
+      box-shadow:
+        4px 4px 0 -1px #e3d2b0,
+        4px 4px 0 0 #8f6b38,
+        8px 8px 0 -1px #d4c098,
+        8px 8px 0 0 #705127,
+        0 14px 28px rgba(0, 0, 0, 0.75),
+        inset 12px 0 22px rgba(92, 58, 24, 0.18);
+      position: relative;
+    }
+
+    /* Vertical red margin line like antique letter paper */
+    .letter-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 18px;
+      width: 1px;
+      background: rgba(145, 42, 42, 0.35);
+    }
+
+    .foliation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-style: italic;
+      color: #704f2c;
+      border-bottom: 1px solid rgba(143, 107, 63, 0.45);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    /* Writing directly on the ruled lines */
+    textarea, input[type="url"] {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed #9e7740;
+      padding: 4px 2px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 19px;
+      line-height: 30px;
+      color: #241409;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    textarea {
+      resize: none;
+      height: 90px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        rgba(143, 107, 63, 0.35) 30px
+      );
+      border-bottom: none;
+    }
+    textarea::placeholder, input::placeholder {
+      color: #876846;
+      font-style: italic;
+    }
+    input[type="url"] {
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .photo-label {
+      background: #e8d8b7;
+      color: #3d2614;
+      border: 1px solid #966f38;
+      padding: 7px 13px;
+      border-radius: 2px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 0 6px rgba(138, 96, 48, 0.2);
+    }
+
+    /* Crimson wax seal button */
+    .wax-seal-btn {
+      background: radial-gradient(circle at 35% 35%, #9e242b 0%, #631116 75%, #42090d 100%);
+      color: #f7e4bc;
+      border: 2px solid #c79a4b;
+      padding: 9px 18px;
+      border-radius: 24px;
+      font-family: 'Cinzel Decorative', serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 3px rgba(255, 220, 180, 0.35);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+    .wax-seal-btn:active { transform: scale(0.96); }
+
+    .feed {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Handwritten-style ink body text */
+    .entry-text {
+      margin: 4px 0 10px;
+      font-size: 20px;
+      line-height: 30px;
+      color: #211208;
+      white-space: pre-wrap;
+    }
+    .entry-text::first-letter {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 30px;
+      color: #7d1920;
+      float: left;
+      line-height: 26px;
+      padding-right: 6px;
+      padding-top: 3px;
+    }
+
+    /* Ribbon bookmark / wax-pinned link */
+    .entry-link {
+      display: inline-block;
+      margin: 6px 0 10px;
+      padding: 5px 10px;
+      background: rgba(125, 25, 32, 0.08);
+      border-left: 3px solid #7d1920;
+      color: #6e151b;
+      text-decoration: none;
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    /* Photo tucked into parchment with antique gold corner mounts */
+    .photo-mount {
+      position: relative;
+      margin-top: 12px;
+      padding: 6px;
+      background: #fbf3e4;
+      border: 1px solid #9e7740;
+      box-shadow: 0 4px 12px rgba(38, 22, 10, 0.35);
+      transform: rotate(-0.6deg);
+    }
+    .photo-mount::before, .photo-mount::after {
+      content: "❖";
+      position: absolute;
+      color: #8f672d;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .photo-mount::before { top: -4px; left: -3px; }
+    .photo-mount::after { bottom: -4px; right: -3px; }
+
+    .photo-mount img {
+      width: 100%;
+      display: block;
+      max-height: 360px;
+      object-fit: cover;
+      filter: sepia(0.14) contrast(1.03);
+    }
+
+    .wax-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #992229, #570e12);
+      color: #f2d9a6;
+      font-size: 11px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  ❧ Our Grimoire ❧
+  <span>Letters, Relics &amp; Shared Curiosities</span>
+</header>
+
+<div class="letter-sheet">
+  <div class="foliation">
+    <span>Folio — New Inscription</span>
+    <span>✦ Quill &amp; Ink ✦</span>
+  </div>
+  <textarea id="noteInput" placeholder="Write upon the parchment..."></textarea>
+  <input type="url" id="urlInput" placeholder="Inscribe a link or scroll URL (optional)">
+  <div class="actions">
+    <label class="photo-label">
+      + Tuck Photo <input type="file" id="photoInput" accept="image/*" hidden onchange="previewName()">
+    </label>
+    <span id="fileName" style="font-size:14px; font-style:italic; color:#7d1920;"></span>
+    <button class="wax-seal-btn" onclick="addPost()">Wax Seal</button>
+  </div>
+</div>
+
+<div class="feed" id="feed"></div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, push, onValue } from "https://gstatic.com";
+
+  // PASTE YOUR FIREBASE CONFIG HERE:
+  const firebaseConfig = {
+    apiKey: "AIzaSyDh00WQ-OJAYfeoTYeEubjGlay5xJptn_I",
+    authDomain: "twine-bbf2d.firebaseapp.com",
+    projectId: "twine-bbf2d",
+    storageBucket: "twine-bbf2d.firebasestorage.app",
+    messagingSenderId: "47472223049",
+    appId: "1:47472223049:web:e68316f4877a27fa253098"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const postsRef = ref(db, 'shared_posts');
+
+  window.previewName = function() {
+    const file = document.getElementById('photoInput').files[0];
+    document.getElementById('fileName').innerText = file ? "Portrait ready" : "";
+  };
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxWidth = 800;
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.7));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.addPost = async function() {
+    const text = document.getElementById('noteInput').value.trim();
+    const url = document.getElementById('urlInput').value.trim();
+    const file = document.getElementById('photoInput').files[0];
+
+    if (!text && !url && !file) return;
+
+    let imageData = "";
+    if (file) imageData = await compressImage(file);
+
+    await push(postsRef, {
+      text: text,
+      url: url,
+      image: imageData,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + new Date().toLocaleDateString()
+    });
+
+    document.getElementById('noteInput').value = "";
+    document.getElementById('urlInput').value = "";
+    document.getElementById('photoInput').value = "";
+    document.getElementById('fileName').innerText = "";
+  };
+
+  onValue(postsRef, (snapshot) => {
+    const feed = document.getElementById('feed');
+    feed.innerHTML = "";
+    const data = snapshot.val();
+    if (!data) return;
+
+    const entries = Object.values(data).reverse();
+    entries.forEach((post, index) => {
+      const pageNumber = entries.length - index;
+      const card = document.createElement('div');
+      card.className = 'letter-sheet';
+      card.innerHTML = `
+        <div class="foliation">
+          <span>Page ${pageNumber} · ${post.time || ''}</span>
+          <span class="wax-stamp">❦</span>
+        </div>
+        ${post.text ? `<p class="entry-text">${post.text}</p>` : ''}
+        ${post.url ? `<a class="entry-link" href="${post.url}" target="_blank">❧ ${post.url}</a>` : ''}
+        ${post.image ? `<div class="photo-mount"><img src="${post.image}" alt="Mounted relic"></div>` : ''}
+      `;
+      feed.appendChild(card);
+    });
+  });
+</script>
+</body>
+</html>
